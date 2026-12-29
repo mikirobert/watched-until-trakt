@@ -133,6 +133,7 @@ select {
 .problem { margin: 0.6rem 0 0; padding: 0.6rem 0.8rem; background: var(--label); color: var(--fix); font-weight: 600; }
 
 #finish { border-top: var(--rule); padding-top: 1.5rem; }
+#finish h3 { margin-top: 2rem; }
 .warning { max-width: 48ch; font-weight: 700; }
 .steps { margin: 0; padding-left: 1.25rem; max-width: 52ch; }
 .steps li { padding: 0.3rem 0; }

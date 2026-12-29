@@ -42,6 +42,16 @@ There is no account, no server and no API key. The page also works when you down
 
 A line that is unclear is left out of the file and the page says why. When a show and a movie share a name it waits until you pick one. When several shows share a name it takes the first one and shows a list so you can change it.
 
+## From Trakt to other apps
+
+| App | How to get your history there |
+| :--- | :--- |
+| Stremio | [Your account on stremio.com](https://www.stremio.com/acc-settings) has a [Trakt import](https://blog.stremio.com/stremio-tech-update-28-trakt-scrobbling-2-way-sync-more/) that works once a day |
+| Letterboxd | [Trakt2Letterboxd](https://github.com/anoopsankar/Trakt2Letterboxd) exports your movies to a file for the [Letterboxd import page](https://letterboxd.com/import/) |
+| IMDb | [IMDB-Trakt-Syncer](https://github.com/RileyXX/IMDB-Trakt-Syncer) copies movies and episodes to your IMDb check-ins |
+
+The last two are separate projects that need Python. Check the dates in the Letterboxd file before you import it because this page writes them as unknown. IMDB-Trakt-Syncer keeps your IMDb password in a plain text file, so use one that you have nowhere else.
+
 ## Good to know
 
 - **Season numbers can differ.** Episodes come from Cinemeta and a few shows are split differently on Trakt. Long-running anime is the usual case, so check those after the import.
@@ -58,4 +68,4 @@ node --test
 
 ## License
 
-[MIT](LICENSE). This is an independent project with no connection to Trakt or Stremio.
+[MIT](LICENSE). This is an independent project with no connection to any of the apps named here.
