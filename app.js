@@ -1,4 +1,5 @@
 /* global parseLine, pickEpisodes, matchTitle, hasStrayWords, buildImport */
+/* global el, play, appear, shake, swapText, glide, onSight, trackMouse, dissolve, confetti, toast */
 const CINEMETA = 'https://v3-cinemeta.strem.io';
 const OFFLINE = "Couldn't reach the show database. Check your connection and try again.";
 
@@ -69,15 +70,10 @@ async function loadEpisodes(row) {
   Object.assign(row, { episodes: [], picked: [], isMovie: false, error: null }, result);
 }
 
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
-
 function renderRow(row) {
   const body = el('div');
   const item = el('li');
+  item.dataset.key = row.line;
   if (row.ambiguous && row.candidates.length) {
     const select = el('select', { ariaLabel: `Title for "${row.line}"` },
       ...(row.choice === -1 ? [el('option', { value: -1, textContent: 'Pick one' })] : []),
@@ -88,8 +84,11 @@ function renderRow(row) {
       const loading = loadEpisodes(row);
       updateTotal();
       await loading;
-      fillRow(body, row);
-      updateTotal();
+      glide($('results'), () => {
+        fillRow(body, row);
+        updateTotal();
+      });
+      settle(item);
     });
     item.append(body, select);
   } else {
@@ -122,6 +121,43 @@ function fillRow(body, row) {
   }
 }
 
+/** Fills the episode blocks one after another and shakes a message about a line that was left out. */
+function settle(item, delay = 0) {
+  item.querySelectorAll('.on').forEach((tick, i, { length }) => play(tick,
+    [{ clipPath: 'inset(100% 0 0)' }, { clipPath: 'inset(0)' }],
+    { pseudoElement: '::before', delay: delay + i * Math.min(22, 420 / length), duration: 160, fill: 'backwards' }));
+  item.querySelectorAll('.problem').forEach((problem) => shake(problem, delay + 120));
+}
+
+function skeletonRow(line) {
+  const item = el('li', { className: 'skeleton', ariaHidden: 'true' }, el('i'), el('i'), el('i'));
+  item.dataset.key = line;
+  return item;
+}
+
+function showResults() {
+  $('help').hidden = true;
+  $('results').hidden = false;
+  if (matchMedia('(max-width: 59.99rem)').matches) $('results').scrollIntoView();
+}
+
+/** Rows that are already there stay until the answer comes and new lines get a skeleton. */
+function startWaiting(lines) {
+  document.body.classList.add('looking');
+  swapText($('lookup-text'), 'Looking them up');
+  swapText($('total'), 'Looking them up');
+  glide($('results'), () => {
+    const old = new Map([...$('shows').querySelectorAll('li:not([inert])')].map((item) => [item.dataset.key, item]));
+    $('shows').replaceChildren(...lines.map((line) => old.get(line) ?? skeletonRow(line)));
+  });
+  showResults();
+}
+
+function stopWaiting() {
+  document.body.classList.remove('looking');
+  swapText($('lookup-text'), 'Look them up');
+}
+
 const readyItems = () => rows.filter((r) => !r.error)
   .map((r) => ({ imdbId: r.candidates[r.choice].id, isMovie: r.isMovie, picked: r.picked }));
 
@@ -136,8 +172,8 @@ function updateTotal() {
   if (episodes.length) parts.push(`${plural(episodes.length, 'episode')} from ${plural(new Set(episodes.map((e) => e.imdb_id)).size, 'show')}`);
   if (movies) parts.push(plural(movies, 'movie'));
   const problems = rows.filter((r) => r.error).length;
-  $('total').textContent = (parts.join(' and ') || 'Nothing to import yet')
-    + (problems ? `. ${plural(problems, 'line')} left out.` : '');
+  swapText($('total'), (parts.join(' and ') || 'Nothing to import yet')
+    + (problems ? `. ${plural(problems, 'line')} left out.` : ''));
   $('download').disabled = !entries.length;
   $('finish').hidden = !entries.length;
 }
@@ -145,33 +181,67 @@ function updateTotal() {
 $('form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const run = ++lastRun;
-  const button = event.target.querySelector('button');
-  button.textContent = 'Looking them up';
   const lines = $('notes').value.split('\n').map((l) => l.trim()).filter(Boolean);
+  // titles that were looked up before are ready sooner than this
+  const waiting = setTimeout(() => run === lastRun && startWaiting(lines), 80);
   const found = await Promise.all(lines.map(readRow));
+  clearTimeout(waiting);
   if (run !== lastRun) return; // the list changed or was sent again meanwhile
-  button.textContent = 'Look them up';
+  stopWaiting();
   rows = found;
   stale = false;
-  $('shows').replaceChildren(...rows.map(renderRow));
-  $('help').hidden = true;
-  $('results').hidden = false;
-  updateTotal();
-  if (matchMedia('(max-width: 59.99rem)').matches) $('results').scrollIntoView();
+  const fresh = glide($('results'), () => {
+    $('shows').replaceChildren(...rows.map(renderRow));
+    showResults();
+    updateTotal();
+  });
+  fresh.forEach((item, i) => {
+    const delay = Math.min(i * 25, 150);
+    appear(item, delay);
+    settle(item, delay);
+  });
 });
 
 $('notes').addEventListener('input', () => {
   lastRun++;
-  $('form').querySelector('button').textContent = 'Look them up';
+  stopWaiting();
   if ($('results').hidden) return;
+  if (!rows.length) { // the first lookup was interrupted
+    $('results').hidden = true;
+    $('help').hidden = false;
+    return;
+  }
+  $('shows').querySelectorAll('.skeleton').forEach((item) => item.remove());
   stale = true;
   $('download').disabled = true;
-  $('total').textContent = 'The list changed so look it up again';
+  swapText($('total'), 'The list changed so look it up again');
 });
 
+$('notes').addEventListener('invalid', () => shake($('form')));
+$('clear').addEventListener('click', () => dissolve($('notes')));
+
+let doneTimer;
 $('download').addEventListener('click', () => {
   const file = new Blob([JSON.stringify(buildImport(readyItems()), null, 1)], { type: 'application/json' });
   const url = URL.createObjectURL(file);
   el('a', { href: url, download: 'trakt-import.json' }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
+  $('download').classList.add('done');
+  clearTimeout(doneTimer);
+  doneTimer = setTimeout(() => $('download').classList.remove('done'), 3000);
+  toast('Your download has started');
+  confetti($('download'));
+});
+
+trackMouse($('form'));
+trackMouse(document.querySelector('header'), document.documentElement);
+
+// the examples get written on their lines and the wrong ones get struck out
+onSight(document.querySelectorAll('#help dl > div'), (row, i) => {
+  const [wrong, right] = row.children;
+  const delay = 150 + i * 45;
+  play(wrong, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], { delay, duration: 350, fill: 'backwards' });
+  appear(right, delay + 200);
+  const strike = wrong.querySelector('s');
+  if (strike) play(strike, [{ transform: 'scaleX(0)' }, { transform: 'none' }], { pseudoElement: '::after', delay: delay + 300, fill: 'backwards' });
 });

@@ -62,9 +62,9 @@ h3 { font-size: 1.1875rem; font-weight: 650; overflow-wrap: anywhere; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 /* The label */
-form { background: var(--label); border-left: 1.25rem solid var(--ink); padding: 1rem 1rem 1.25rem; }
+form { position: relative; isolation: isolate; overflow: clip; background: var(--label); border-left: 1.25rem solid var(--ink); padding: 1rem 1rem 1.25rem; }
 label { font-weight: 700; }
-textarea {
+textarea, .paper {
   --line: 2.25rem;
   display: block;
   width: 100%;
@@ -78,6 +78,9 @@ textarea {
   /* writing lines that scroll with the text */
   background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), #17130a4d calc(var(--line) - 1px) var(--line)) local;
 }
+/* the words that fly off when the list is cleared, on their own paper so the examples stay hidden */
+.paper { position: absolute; margin: 0; background-color: var(--label); overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word; pointer-events: none; }
+.paper span { display: inline-block; }
 textarea::placeholder { color: #6b6147; opacity: 1; }
 
 button {
@@ -91,9 +94,16 @@ button {
   cursor: pointer;
 }
 button:hover:enabled { background: #40371f; }
+/* wide enough for both of its texts */
+#lookup { position: relative; isolation: isolate; overflow: clip; min-width: 10.9rem; }
+#lookup span { display: inline-block; }
+#clear { position: absolute; right: 0.75rem; bottom: 1.25rem; min-width: 2.75rem; padding: 0.6rem 0.25rem; background: none; color: inherit; text-decoration: underline 2px; text-underline-offset: 0.2em; }
+#notes:placeholder-shown ~ #clear { visibility: hidden; opacity: 0; transform: translateX(0.5rem); }
 button:disabled { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); cursor: default; }
 
 #help, #results { margin-top: 2.5rem; }
+#help dt { width: fit-content; }
+#results, #shows { position: relative; }
 dl { margin: 1rem 0 0; }
 dl div { padding: 0.7rem 0; border-top: var(--rule); }
 dt { font-weight: 700; }
@@ -106,7 +116,9 @@ dl + h2 { margin-top: 2.5rem; }
 .fixes div:first-child { border-top: 0; }
 .fixes dt { font-weight: 400; }
 .fixes dd { font-weight: 700; }
-.fixes s { text-decoration: line-through 2px var(--fix); }
+.fixes s { position: relative; text-decoration: none; }
+/* a border instead of a line-through so that it can be drawn */
+.fixes s::after { content: ""; position: absolute; inset: 52% 0 auto; border-top: 2px solid var(--fix); transform-origin: left; }
 
 /* The episodes */
 #shows { list-style: none; margin: 1rem 0 0; padding: 0; }
@@ -128,9 +140,29 @@ select {
 .season b { line-height: 1.375rem; }
 .ticks { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 1px; }
 .ticks i { width: 9px; height: 20px; box-shadow: inset 0 0 0 1.5px var(--ink); }
-.ticks i.on { background: var(--ink); }
+.ticks i.on::before { content: ""; display: block; height: 100%; background: var(--ink); }
 .season small { grid-column: 2; font-size: 0.9375rem; }
 .problem { margin: 0.6rem 0 0; padding: 0.6rem 0.8rem; background: var(--label); color: var(--fix); font-weight: 600; }
+
+/* Digits that pop in, next to a hidden copy of the whole sentence for screen readers */
+.number { white-space: nowrap; }
+.number span { display: inline-block; }
+.read-out { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; user-select: none; }
+
+/* Stands in for a row: a title, episode blocks and their count */
+.skeleton { position: relative; overflow: clip; }
+.skeleton i { display: block; width: 45%; height: 1.2rem; background: #17130a2e; }
+.skeleton i:nth-child(2) { width: 490px; max-width: 100%; height: 20px; margin: 0.9rem 0 0.5rem; background: repeating-linear-gradient(90deg, #17130a2e 0 9px, transparent 9px 13px); }
+.skeleton i:nth-child(3) { width: 7rem; height: 0.8rem; }
+.skeleton:nth-child(3n + 2) i:first-child { width: 30%; }
+.skeleton:nth-child(3n) i:nth-child(2) { width: 334px; }
+
+#download { padding-inline: min(1.25rem, 5vw); } /* one line at 320px */
+#download svg { width: 1.125rem; height: 1.125rem; margin-right: 0.25rem; vertical-align: -0.2em; }
+#download path { fill: none; stroke: currentColor; stroke-width: 2.5; transform-box: view-box; transform-origin: center; }
+#download path + path { clip-path: inset(-2px 100% -2px -2px); }
+#download.done path { opacity: 0; transform: scale(0.4); }
+#download.done path + path { opacity: 1; transform: none; clip-path: inset(-2px); }
 
 #finish { border-top: var(--rule); padding-top: 1.5rem; }
 #finish h3 { margin-top: 2rem; }
@@ -139,12 +171,49 @@ select {
 .steps li { padding: 0.3rem 0; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
 
+/* The arrow has no length until the link is pointed at */
+dl a { position: relative; }
+dl a::after {
+  --end: 0rem;
+  content: "";
+  position: absolute;
+  left: calc(100% + 0.5rem);
+  top: 0.3em;
+  width: 2.5rem;
+  height: 0.8rem;
+  background: var(--ink);
+  clip-path: polygon(0 40%, calc(var(--end) * 0.75) 40%, calc(var(--end) * 0.75) 0, var(--end) 50%, calc(var(--end) * 0.75) 100%, calc(var(--end) * 0.75) 60%, 0 60%);
+}
+dl a:is(:hover, :focus-visible)::after { --end: 2.5rem; }
+
+#toast {
+  position: fixed;
+  left: var(--gutter);
+  bottom: 1.25rem;
+  max-width: calc(100vw - 2 * var(--gutter));
+  margin: 0;
+  padding: 0.75rem 1.25rem 0.75rem 1rem;
+  background: var(--label);
+  border: var(--rule);
+  border-left-width: 1rem;
+  font-weight: 700;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(calc(100% + 1.5rem));
+}
+#toast.open { opacity: 1; transform: none; }
+
+.confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; width: 5px; background: var(--ink); }
+.confetti i:nth-child(odd) { background: var(--label); }
+
 footer { margin-top: 4rem; padding-bottom: 2rem; font-size: 0.9375rem; }
 footer p { margin: 0 0 0.25rem; }
 
 @media (min-width: 40rem) {
   :root { --gutter: 2.5rem; }
   form { border-left-width: 2rem; padding: 1.5rem; }
+  #clear { right: 1.25rem; bottom: 1.5rem; }
   .fixes div { grid-template-columns: 1fr 1.2fr; }
 }
 
@@ -156,3 +225,73 @@ footer p { margin: 0 0 0.25rem; }
   form { position: sticky; top: 1.5rem; }
   #help, #results { margin-top: 0; }
 }
+
+/* A list that unfolds from its field. Touch screens and other browsers keep their own. */
+@supports (appearance: base-select) {
+  @media (hover: hover) and (pointer: fine) {
+    select, ::picker(select) { appearance: base-select; }
+    select { align-items: center; }
+    ::picker(select) { width: anchor-size(width); max-height: 20rem; margin-block: -2px; border: var(--rule); border-radius: 0; background: var(--label); color: var(--ink); }
+    option { min-height: 2.75rem; padding: 0.4rem 0.5rem; white-space: normal; }
+    option:is(:hover, :focus-visible) { background: var(--ink); color: var(--label); outline: 0; }
+    option:checked { font-weight: 700; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root { --ease: cubic-bezier(0.2, 0.8, 0.2, 1); scroll-behavior: smooth; }
+
+  h1 { animation: write 550ms var(--ease) backwards; }
+  h1, header p { transition: translate 400ms ease-out; }
+  h1 { translate: calc(var(--x, 0) * -16px) calc(var(--y, 0) * -10px); }
+  header p { translate: calc(var(--x, 0) * -6px) calc(var(--y, 0) * -4px); }
+  /* the header falls behind the page and slides under the label, the lower line faster so they never touch */
+  @supports (animation-timeline: scroll()) {
+    main { position: relative; }
+    h1 { animation: write 550ms var(--ease) backwards, lag linear both; animation-timeline: auto, scroll(); animation-range: normal, 0 20rem; --lag: 4rem; }
+    header p { animation: lag linear both; animation-timeline: scroll(); animation-range: 0 20rem; --lag: 7rem; }
+  }
+
+  /* the label turns towards the mouse and catches the light, but lies flat to be written on */
+  form { transition: transform 250ms ease-out; outline: 1px solid transparent; /* smooths the tilted edge */ }
+  form::before { content: ""; position: absolute; inset: -100%; z-index: -1; opacity: 0; transform: translate(calc(var(--x, 0) * 33.3%), calc(var(--y, 0) * 33.3%)); transition: opacity 300ms, transform 250ms ease-out; background: radial-gradient(closest-side, #fff 10%, transparent 40%, #17130a1f 90%); }
+  @media (hover: hover) {
+    form:hover:not(:has(textarea:focus)) { transform: perspective(60rem) rotateX(calc(var(--y, 0) * -6deg)) rotateY(calc(var(--x, 0) * 6deg)); }
+    form:hover:not(:has(textarea:focus))::before { opacity: 1; }
+  }
+
+  button { transition: transform 150ms ease-out, opacity 200ms, visibility 200ms; }
+  button:active:enabled { transform: scale(0.96); }
+
+  /* the band only changes the letters because the ground is already darker or lighter than it */
+  .looking #lookup::after, .looking #total::after { content: ""; position: absolute; inset: 0 -100%; animation: sweep 1.2s linear infinite; }
+  .looking #lookup { background: var(--ink); }
+  .looking #lookup::after { mix-blend-mode: multiply; background: linear-gradient(100deg, #8c8574 42%, #fff 50%, #8c8574 58%); }
+  .looking #total { position: relative; isolation: isolate; overflow: clip; background: var(--box); }
+  .looking #total::after { mix-blend-mode: lighten; background: linear-gradient(100deg, #171300 42%, #947100 50%, #171300 58%); }
+  .looking #total::before { content: ""; display: inline-block; width: 1em; height: 1em; margin-right: 0.4em; vertical-align: -0.12em; border: 0.12em solid var(--ink); border-radius: 50%; background: radial-gradient(circle, var(--box) 0.22em, transparent 0.23em), repeating-conic-gradient(var(--ink) 0 40deg, transparent 0 120deg); animation: spin 900ms linear infinite; }
+
+  /* light in the colour of the ground, so only the blocks show it */
+  .skeleton { animation: appear 200ms backwards; }
+  .skeleton:nth-child(-n + 12)::after { content: ""; position: absolute; inset: 0 -50%; background: linear-gradient(105deg, transparent 38%, #f5b800cc 47%, #f5b80080 54%, transparent 64%); animation: sweep 1.3s ease-in-out infinite; }
+  .skeleton:nth-child(3n + 2)::after { animation-delay: -0.45s; animation-duration: 1.5s; }
+  .skeleton:nth-child(3n)::after { animation-delay: -0.8s; animation-duration: 1.7s; }
+
+  #download path { transition: opacity 200ms, transform 300ms var(--ease), clip-path 350ms 120ms var(--ease); }
+  #download:hover:enabled:not(.done) path:first-child { transform: translateY(1.5px); }
+  dl a::after { transition: clip-path 300ms var(--ease); }
+  #toast { transition: transform 350ms var(--ease), opacity 200ms; }
+
+  ::picker(select) { clip-path: inset(0 0 100%); transition: clip-path 280ms var(--ease), display 280ms allow-discrete, overlay 280ms allow-discrete; }
+  ::picker(select):popover-open { clip-path: inset(0); }
+  @starting-style { ::picker(select):popover-open { clip-path: inset(0 0 100%); } }
+  select::picker-icon { transition: rotate 250ms var(--ease); }
+  select:open::picker-icon { rotate: 180deg; }
+  option::checkmark { animation: write 300ms 120ms var(--ease) backwards; }
+}
+
+@keyframes write { from { clip-path: inset(-10% 100% -20% -1%); } to { clip-path: inset(-10% -1% -20% -1%); } }
+@keyframes lag { to { transform: translateY(var(--lag)); } }
+@keyframes sweep { from { transform: translateX(-33.4%); } to { transform: translateX(33.4%); } }
+@keyframes spin { to { transform: rotate(1turn); } }
+@keyframes appear { from { opacity: 0; } }

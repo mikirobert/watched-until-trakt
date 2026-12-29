@@ -61,7 +61,7 @@ These are separate projects. CrossWatch usually runs in Docker and the last two 
 
 ## Development
 
-There is no build step and there are no dependencies. `parse.js` reads the lines and builds the file. `app.js` runs the page.
+There is no build step and there are no dependencies. `parse.js` reads the lines and builds the file. `app.js` runs the page. `motion.js` holds the animations and they stay off when your system asks for less motion.
 
 ```
 node --test

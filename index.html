@@ -20,7 +20,8 @@
     <label for="notes">One show or movie per line</label>
     <textarea id="notes" rows="8" spellcheck="false" autocapitalize="words" required
       placeholder="Breaking Bad S1, S2 until E6&#10;Lost until S3E10&#10;Titanic (1997)"></textarea>
-    <button>Look them up</button>
+    <button id="lookup"><span id="lookup-text">Look them up</span></button>
+    <button id="clear" type="button">Clear</button>
   </form>
 
   <section id="help">
@@ -45,8 +46,11 @@
   <section id="results" hidden>
     <h2 id="total" role="status"></h2>
     <ol id="shows"></ol>
-    <div id="finish">
-      <button id="download" type="button">Download trakt-import.json</button>
+    <div id="finish" data-key="" hidden>
+      <button id="download" type="button">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v9M3.5 6 8 10.5 12.5 6M2 14.75h12"/><path d="m2 8.5 4 4 8-9"/></svg>
+        Download trakt-import.json
+      </button>
       <p class="warning">Leave out anything that already has a date in Trakt because the import replaces it with unknown.</p>
       <ol class="steps">
         <li>Open <a href="https://app.trakt.tv/settings/data?source=trakt-json" target="_blank" rel="noopener">the JSON import page on Trakt</a>.</li>
@@ -69,7 +73,10 @@
   <p>This is an independent project with no connection to any of the apps named here.</p>
 </footer>
 
+<p id="toast" role="status"></p>
+
 <script src="parse.js"></script>
+<script src="motion.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
