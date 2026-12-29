@@ -47,10 +47,11 @@ A line that is unclear is left out of the file and the page says why. When a sho
 | App | How to get your history there |
 | :--- | :--- |
 | Stremio | [Your account on stremio.com](https://www.stremio.com/acc-settings) has a [Trakt import](https://blog.stremio.com/stremio-tech-update-28-trakt-scrobbling-2-way-sync-more/) that works once a day |
+| Stremio | [CrossWatch](https://github.com/cenodude/CrossWatch) keeps movies and episodes in sync and also works with MyAnimeList and many other apps |
 | Letterboxd | [Trakt2Letterboxd](https://github.com/anoopsankar/Trakt2Letterboxd) exports your movies to a file for the [Letterboxd import page](https://letterboxd.com/import/) |
 | IMDb | [IMDB-Trakt-Syncer](https://github.com/RileyXX/IMDB-Trakt-Syncer) copies movies and episodes to your IMDb check-ins |
 
-The last two are separate projects that need Python. Check the dates in the Letterboxd file before you import it because this page writes them as unknown. IMDB-Trakt-Syncer keeps your IMDb password in a plain text file, so use one that you have nowhere else.
+These are separate projects. CrossWatch usually runs in Docker and the last two need Python. Check the dates in the Letterboxd file before you import it because this page writes them as unknown. IMDB-Trakt-Syncer keeps your IMDb password in a plain text file, so use one that you have nowhere else.
 
 ## Good to know
 
