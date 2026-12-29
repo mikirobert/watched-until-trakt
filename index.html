@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watched until Trakt: an import file from your notes</title>
+<meta name="description" content="Write what you watched and get a file that Trakt can import.">
+<meta name="theme-color" content="#f5b800">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23f5b800' d='M0 0h16v16H0z'/%3E%3Cpath fill='%2317130a' d='M2 3h2v10H2zM6 3h2v10H6zM10 3h2v10h-2z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Watched <span>until Trakt</span></h1>
+  <p>Write what you watched and where you stopped to get a file that Trakt can import.</p>
+</header>
+
+<main>
+  <form id="form">
+    <label for="notes">One show or movie per line</label>
+    <textarea id="notes" rows="8" spellcheck="false" autocapitalize="words" required
+      placeholder="Breaking Bad S1, S2 until E6&#10;Lost until S3E10&#10;Titanic (1997)"></textarea>
+    <button>Look them up</button>
+  </form>
+
+  <section id="help">
+    <h2>Ways to write it</h2>
+    <dl>
+      <div><dt>Breaking Bad S1, S2 until E6</dt><dd>All of season 1 and the first six episodes of season 2</dd></div>
+      <div><dt>Lost until S3E10</dt><dd>Everything from the first episode to that one</dd></div>
+      <div><dt>The Wire S1E1-4</dt><dd>Only those four episodes</dd></div>
+      <div><dt>The Office (2001)</dt><dd>The whole show that started in that year</dd></div>
+      <div><dt>Titanic (1997)</dt><dd>The movie that came out in that year</dd></div>
+    </dl>
+
+    <h2>Don't write</h2>
+    <dl class="fixes">
+      <div><dt><s>Mr. Robot first season</s></dt><dd>Mr. Robot S1</dd></div>
+      <div><dt><s>The Wire S1 half</s></dt><dd>The Wire S1 until E6</dd></div>
+      <div><dt><s>Lost until E10</s></dt><dd>Lost until S1E10</dd></div>
+      <div><dt><s>Lost S1, Fargo S2</s></dt><dd>Use one line for each show</dd></div>
+    </dl>
+  </section>
+
+  <section id="results" hidden>
+    <h2 id="total" role="status"></h2>
+    <ol id="shows"></ol>
+    <div id="finish">
+      <button id="download" type="button">Download trakt-import.json</button>
+      <p class="warning">Leave out anything that already has a date in Trakt because the import replaces it with unknown.</p>
+      <ol class="steps">
+        <li>Open <a href="https://app.trakt.tv/settings/data?source=trakt-json" target="_blank" rel="noopener">the JSON import page on Trakt</a>.</li>
+        <li>Drop the file there and press Start Import.</li>
+        <li>Open the shows on Trakt and check them because some have different season numbers there.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Your list stays in this browser and only the titles are sent to Cinemeta to look them up.</p>
+  <p>This is an independent project with no connection to Trakt or Stremio.</p>
+</footer>
+
+<script src="parse.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

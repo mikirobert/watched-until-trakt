@@ -1,0 +1,157 @@
+/* Anybody: built on 1980s hi-fi lettering and stretches wide like the logo on a tape box. */
+@font-face {
+  font-family: "Anybody";
+  src: url("https://cdn.jsdelivr.net/fontsource/fonts/anybody:vf@latest/latin-wdth-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+/* Atkinson Hyperlegible Next: 1, l and I or 0 and O never look alike, which matters in S1E10. */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("https://cdn.jsdelivr.net/fontsource/fonts/atkinson-hyperlegible-next:vf@latest/latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("https://cdn.jsdelivr.net/fontsource/fonts/atkinson-hyperlegible-next:vf@latest/latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
+:root {
+  --box: #f5b800;    /* the yellow of a blank tape box */
+  --ink: #17130a;
+  --label: #fff8e3;  /* the paper label you write on */
+  --fix: #a3200a;    /* only for lines that need attention */
+  --display: "Anybody", "Arial Black", sans-serif;
+  --text: "Atkinson Hyperlegible Next", Verdana, sans-serif;
+  --gutter: 1.25rem;
+  --rule: 2px solid var(--ink);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--box);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 var(--text);
+}
+
+header, main, footer { padding-inline: var(--gutter); max-width: 90rem; margin-inline: auto; }
+
+h1 {
+  margin: 2rem 0 0;
+  /* "until Trakt" is 8.7em wide and fills the second line */
+  font: 800 min(calc((100vw - 2 * var(--gutter)) / 8.9), 6.5rem)/0.92 var(--display);
+  font-stretch: 150%;
+  letter-spacing: -0.035em;
+}
+h1 span { display: block; }
+header p { margin: 1rem 0 2rem; max-width: 34ch; font-size: 1.25rem; line-height: 1.4; }
+
+h2, h3 { font-family: var(--display); font-stretch: 115%; line-height: 1.15; margin: 0; }
+h2 { font-size: 1.5rem; font-weight: 700; }
+h3 { font-size: 1.1875rem; font-weight: 650; overflow-wrap: anywhere; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* The label */
+form { background: var(--label); border-left: 1.25rem solid var(--ink); padding: 1rem 1rem 1.25rem; }
+label { font-weight: 700; }
+textarea {
+  --line: 2.25rem;
+  display: block;
+  width: 100%;
+  margin: 0.25rem 0 1.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  resize: vertical;
+  color: inherit;
+  font: 500 1.1875rem/var(--line) var(--text);
+  /* writing lines that scroll with the text */
+  background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), #17130a4d calc(var(--line) - 1px) var(--line)) local;
+}
+textarea::placeholder { color: #6b6147; opacity: 1; }
+
+button {
+  min-height: 3rem;
+  padding: 0.6rem 1.25rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--label);
+  font: 700 1.0625rem/1.2 var(--text);
+  cursor: pointer;
+}
+button:hover:enabled { background: #40371f; }
+button:disabled { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); cursor: default; }
+
+#help, #results { margin-top: 2.5rem; }
+dl { margin: 1rem 0 0; }
+dl div { padding: 0.7rem 0; border-top: var(--rule); }
+dt { font-weight: 700; }
+dd { margin: 0; }
+
+/* Wrong on the left, right on the right */
+dl + h2 { margin-top: 2.5rem; }
+.fixes { background: var(--label); padding: 0.25rem 1rem; }
+.fixes div { display: grid; gap: 0 1rem; border-top: 1px solid #17130a4d; }
+.fixes div:first-child { border-top: 0; }
+.fixes dt { font-weight: 400; }
+.fixes dd { font-weight: 700; }
+.fixes s { text-decoration: line-through 2px var(--fix); }
+
+/* The episodes */
+#shows { list-style: none; margin: 1rem 0 0; padding: 0; }
+#shows > li { padding: 1rem 0 1.25rem; border-top: var(--rule); }
+.year { font-weight: 400; }
+select {
+  width: min(100%, 24rem);
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  padding: 0 0.5rem;
+  border: var(--rule);
+  border-radius: 0;
+  background: var(--label);
+  color: inherit;
+  font: 500 1rem var(--text);
+}
+.movie { margin: 0.25rem 0 0; }
+.season { display: grid; grid-template-columns: 2.5rem 1fr; gap: 0 0.5rem; margin: 0.75rem 0 0; }
+.season b { line-height: 1.375rem; }
+.ticks { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 1px; }
+.ticks i { width: 9px; height: 20px; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.ticks i.on { background: var(--ink); }
+.season small { grid-column: 2; font-size: 0.9375rem; }
+.problem { margin: 0.6rem 0 0; padding: 0.6rem 0.8rem; background: var(--label); color: var(--fix); font-weight: 600; }
+
+#finish { border-top: var(--rule); padding-top: 1.5rem; }
+.warning { max-width: 48ch; font-weight: 700; }
+.steps { margin: 0; padding-left: 1.25rem; max-width: 52ch; }
+.steps li { padding: 0.3rem 0; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
+
+footer { margin-top: 4rem; padding-bottom: 2rem; font-size: 0.9375rem; }
+footer p { margin: 0 0 0.25rem; }
+
+@media (min-width: 40rem) {
+  :root { --gutter: 2.5rem; }
+  form { border-left-width: 2rem; padding: 1.5rem; }
+  .fixes div { grid-template-columns: 1fr 1.2fr; }
+}
+
+@media (min-width: 60rem) {
+  /* the whole name is 16.4em wide and fits on one line */
+  h1 { font-size: min(calc((100vw - 2 * var(--gutter)) / 16.6), 5.1rem); }
+  h1 span { display: inline; }
+  main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4rem; align-items: start; }
+  form { position: sticky; top: 1.5rem; }
+  #help, #results { margin-top: 0; }
+}
